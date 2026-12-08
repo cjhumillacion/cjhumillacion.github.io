@@ -530,7 +530,9 @@ function pintarInicio(){
   const exalt = (tipo, titulo) => {
     const fui = a.filter(x => x.tipo === tipo).length;
     const hechos = datos.calendario.filter(c => claseTipo(c.tipo) === tipo && c.fecha <= hoy0).length;
-    return anillo(fui, Math.max(hechos, fui), titulo, 'Fuera del mínimo');
+    const objetivo = mn[tipo] || 0;                       // número puesto en Code.gs (MIN_EXALT_…)
+    return objetivo ? anillo(fui, objetivo, titulo, fui >= objetivo ? 'Completado ✓' : `Faltan ${objetivo - fui}`)
+                    : anillo(fui, Math.max(hechos, fui), titulo, 'Fuera del mínimo');
   };
   $('#anillos').innerHTML = anillo(ord, mn.ordinarios, 'Ordinarios') + anillo(gen, mn.generales, 'Generales')
     + (m0.exAdultos ? exalt('exadultos', 'Exalt. adultos') : '') + (m0.exInfantil ? exalt('exinfantil', 'Exalt. infantil') : '');
