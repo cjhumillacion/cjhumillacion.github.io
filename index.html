@@ -10319,7 +10319,7 @@ const LS = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
 };
 let cfg      = LS.get('cfg', null);             // {url,pin,yo}
-let miembros = LS.get('miembros', []);          // [{id,nombre,instrumento}]
+let miembros = LS.get('miembros', []);          // [{id,nombre,instrumento,exAdultos,exInfantil}]
 let cola     = LS.get('cola', []);              // registros pendientes de subir
 let hechos   = LS.get('hechos', {});            // {"ensayo|id": {ts, sync:bool}}
 let ensayos  = LS.get('ensayos', []);           // nombres usados
@@ -10626,7 +10626,9 @@ function pintarListas(){
   const pres = Object.entries(hechos).filter(([k]) => k.startsWith(e + '|'))
     .map(([k, v]) => ({id: k.slice(e.length + 1), ...v})).sort((a, b) => b.ts - a.ts);
   const setPres = new Set(pres.map(p => p.id));
-  const faltan = miembros.filter(m => !setPres.has(m.id));
+  // En un ensayo de exaltación solo faltan los de ese grupo (marcados en la hoja Miembros)
+  const grupo = /exaltaci[oó]n adultos/i.test(e) ? 'exAdultos' : /exaltaci[oó]n infantil/i.test(e) ? 'exInfantil' : '';
+  const faltan = miembros.filter(m => !setPres.has(m.id) && (!grupo || m[grupo]));
   const coincide = m => !q || m.nombre.toLowerCase().includes(q) || m.id.includes(q) || (m.instrumento || '').toLowerCase().includes(q);
 
   $('#cPres').textContent = pres.length;
