@@ -558,7 +558,8 @@ function pintarInicio(){
 
 // Clase de color según el tipo de cita: general / ordinario / acto
 // Clase de color según el tipo: general / ordinario / ensayo de exaltación infantil o adultos / acto
-const claseTipo = t => /^ensayo exaltaci[oó]n infantil/i.test(t) ? 'exinfantil' : /^ensayo exaltaci[oó]n adultos/i.test(t) ? 'exadultos'
+// «exaltación …» se mira primero: así «Ensayo general exaltación adultos» es de exaltación (solo su grupo), no un general
+const claseTipo = t => /exaltaci[oó]n infantil/i.test(t) ? 'exinfantil' : /exaltaci[oó]n adultos/i.test(t) ? 'exadultos'
   : /general/i.test(t) ? 'general' : String(t).startsWith('Ensayo') ? 'ordinario' : 'acto';
 const ETIQUETA = {general:'General', ordinario:'Ensayo', exinfantil:'Exalt. infantil', exadultos:'Exalt. adultos', acto:'Acto'};
 const esEnsayo = cl => cl !== 'acto';
