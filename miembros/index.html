@@ -675,9 +675,12 @@ function pintarMes(){
   celdas += '<div class="celda vacia"></div>'.repeat(hueco);
   for (let d = 1; d <= diasMes; d++){
     const iso = `${mesVisto}-${String(d).padStart(2, '0')}`, ev = porDia[iso];
-    // Si un día tiene varias citas manda la más importante: general > ensayo > ensayos de exaltación > acto
-    const cl = ev ? ['general', 'ordinario', 'exadultos', 'exinfantil', 'acto'].find(t => ev.some(c => claseTipo(c.tipo) === t)) : '';
-    const gx = ev && cl.startsWith('ex') && ev.some(c => claseTipo(c.tipo) === cl && esGenEx(c.tipo));
+    // Si un día tiene varias citas manda la más importante:
+    // general > general de exaltación > ensayo ordinario > ensayos de exaltación > acto
+    const PRIORIDAD = [['general', false], ['exadultos', true], ['exinfantil', true], ['ordinario', false],
+                       ['exadultos', false], ['exinfantil', false], ['acto', false]];
+    const gana = ev ? PRIORIDAD.find(([t, g]) => ev.some(c => claseTipo(c.tipo) === t && (!g || esGenEx(c.tipo)))) : null;
+    const cl = gana ? gana[0] : '', gx = gana ? gana[1] : false;
     const clases = ['celda', cl, gx ? 'genex' : '', iso === hoy ? 'hoy' : '', ev && iso < hoy ? 'pasado' : '', iso === diaSel ? 'sel' : ''].join(' ');
     // puntitos debajo del número si ese día también hay ensayo de exaltación infantil o de adultos
     const extra = ev ? ['exinfantil', 'exadultos'].filter(t => t !== cl && ev.some(c => claseTipo(c.tipo) === t)) : [];
