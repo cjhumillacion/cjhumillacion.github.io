@@ -104,6 +104,8 @@
   .tipo.acto{background:#efe6cc;color:var(--oro-osc)}
   .tipo.exadultos{background:#8f6f12;color:#fff}
   .tipo.exinfantil{background:#ece0c2;color:#6b5a2a}
+  .tipo.exadultos.genex{background:#3d2f07;color:#e9c46a}
+  .tipo.exinfantil.genex{background:#ece0c2;color:#3d2f07;box-shadow:inset 0 0 0 2px #8f6f12}
   .vacio{color:var(--suave);font-size:14px;text-align:center;padding:10px 0}
 
   /* ─── Calendario ─── */
@@ -145,12 +147,17 @@
   .celda .puntos i.exinfantil{background:#ece0c2;border-color:#8f6f12}
   .celda .puntos i.exadultos{background:#8f6f12}
   .celda.exinfantil{background:#ece0c2;color:#6b5a2a}
+  /* Generales de exaltación: adultos en bronce muy oscuro; infantil en beige con borde bronce */
+  .celda.exadultos.genex{background:#3d2f07;color:#e9c46a}
+  .celda.exinfantil.genex{box-shadow:inset 0 0 0 3px #8f6f12;color:#3d2f07}
   /* Días ya pasados: colores apagados (sin opacity, para que el ✓ verde se vea bien) */
   .celda.pasado.ordinario{background:#e9dcae;color:#7a6a35}
   .celda.pasado.general{background:#77736b;color:#e9dcae}
   .celda.pasado.acto{box-shadow:inset 0 0 0 2px #e9dcae;color:var(--suave)}
   .celda.pasado.exadultos{background:#c4ad6f}
   .celda.pasado.exinfantil{background:#f4eedd;color:#b3a57f}
+  .celda.pasado.exadultos.genex{background:#8a7a52;color:#efe3bd}
+  .celda.pasado.exinfantil.genex{box-shadow:inset 0 0 0 3px #d6c391}
   .celda.sel{outline:3px solid var(--oro-osc);outline-offset:2px}
   .celda .ok{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:50%;background:var(--ok);color:#fff;font-size:10px;display:grid;place-items:center;border:2px solid var(--fondo)}
   .leyenda{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;margin:14px 0 16px;font-size:11.5px;color:var(--suave)}
@@ -563,19 +570,21 @@ const claseTipo = t => /exaltaci[oó]n infantil/i.test(t) ? 'exinfantil' : /exal
   : /general/i.test(t) ? 'general' : String(t).startsWith('Ensayo') ? 'ordinario' : 'acto';
 const ETIQUETA = {general:'General', ordinario:'Ensayo', exinfantil:'Exalt. infantil', exadultos:'Exalt. adultos', acto:'Acto'};
 const esEnsayo = cl => cl !== 'acto';
+// General de exaltación: mismo grupo que su exaltación, pero se pinta más oscuro / con borde para distinguirlo
+const esGenEx = t => /general/i.test(t) && /exaltaci[oó]n/i.test(t);
 // Asistencias por día («2027-01-09») y por sesión («2027-01-09|exinfantil»): un día puede tener varias sesiones
 const conjuntoFui = () => new Set(datos.asistencias.flatMap(x => [x.fecha, x.fecha + '|' + x.tipo]));   // en los ensayos (de cualquier tipo) se enseña si fuiste
 
 // Tarjeta de una cita (la usan la vista de lista y el detalle del día en la vista de mes)
 function tarjetaEvento(c, hoy, fui){
   const d = fecha(c.fecha), pasado = c.fecha < hoy, cl = claseTipo(c.tipo);
-  const etiqueta = ETIQUETA[cl];
+  const gx = esGenEx(c.tipo), etiqueta = gx ? 'General ' + ETIQUETA[cl].toLowerCase() : ETIQUETA[cl];
   return `<div class="evento ${pasado ? 'pasado' : ''}"><div class="dia-caja"><b>${d.getDate()}</b><span>${DIAS[d.getDay()]}</span></div>
     <div class="f"><h3>${esc(c.titulo || c.tipo)}</h3><p>${[c.hora, c.lugar].filter(Boolean).map(esc).join(' · ')}</p>
     ${c.notas ? `<div class="notas">${esc(c.notas)}</div>` : ''}
     ${pasado && esEnsayo(cl) ? (fui.has(c.fecha + '|' + cl) ? '<span class="fui">✓ Fuiste</span>' : '<span class="noFui">No consta asistencia</span>') : ''}
     ${pasado ? '' : `<button class="anadir" data-cal="${datos.calendario.indexOf(c)}">＋ Añadir al calendario</button>`}</div>
-    <span class="tipo ${cl === 'ordinario' ? '' : cl}">${etiqueta}</span></div>`;
+    <span class="tipo ${cl === 'ordinario' ? '' : cl} ${gx ? 'genex' : ''}">${etiqueta}</span></div>`;
 }
 
 /* ─── Exportar al calendario del móvil (archivo .ics, lo entienden iPhone, Android y Outlook) ─── */
@@ -668,7 +677,8 @@ function pintarMes(){
     const iso = `${mesVisto}-${String(d).padStart(2, '0')}`, ev = porDia[iso];
     // Si un día tiene varias citas manda la más importante: general > ensayo > ensayos de exaltación > acto
     const cl = ev ? ['general', 'ordinario', 'exadultos', 'exinfantil', 'acto'].find(t => ev.some(c => claseTipo(c.tipo) === t)) : '';
-    const clases = ['celda', cl, iso === hoy ? 'hoy' : '', ev && iso < hoy ? 'pasado' : '', iso === diaSel ? 'sel' : ''].join(' ');
+    const gx = ev && cl.startsWith('ex') && ev.some(c => claseTipo(c.tipo) === cl && esGenEx(c.tipo));
+    const clases = ['celda', cl, gx ? 'genex' : '', iso === hoy ? 'hoy' : '', ev && iso < hoy ? 'pasado' : '', iso === diaSel ? 'sel' : ''].join(' ');
     // puntitos debajo del número si ese día también hay ensayo de exaltación infantil o de adultos
     const extra = ev ? ['exinfantil', 'exadultos'].filter(t => t !== cl && ev.some(c => claseTipo(c.tipo) === t)) : [];
     const puntos = extra.length ? `<span class="puntos">${extra.map(t => `<i class="${t}"></i>`).join('')}</span>` : '';
@@ -685,8 +695,8 @@ function pintarMes(){
       <button id="mesSig" ${i < 0 || i >= meses.length - 1 ? 'disabled' : ''} aria-label="Mes siguiente">›</button></div>
     <div class="tarjeta"><div class="rejilla">${celdas}</div></div>
     <div class="leyenda"><span><i style="background:var(--oro)"></i>Ensayo</span><span><i style="background:#000"></i>General</span>
-      <span><i style="background:#8f6f12"></i>Ens. exaltación adultos</span>
-      <span><i style="background:#ece0c2;box-shadow:inset 0 0 0 1px #c9b98a"></i>Ens. exaltación infantil</span><span><i style="box-shadow:inset 0 0 0 2px var(--oro)"></i>Acto</span><span><i style="background:var(--ok);border-radius:50%"></i>Fuiste</span></div>
+      ${datos.miembro.exAdultos ? `<span><i style="background:#8f6f12"></i>Exalt. adultos</span><span><i style="background:#3d2f07"></i>General exalt. adultos</span>` : ''}
+      ${datos.miembro.exInfantil ? `<span><i style="background:#ece0c2;box-shadow:inset 0 0 0 1px #c9b98a"></i>Exalt. infantil</span><span><i style="background:#ece0c2;box-shadow:inset 0 0 0 2px #8f6f12"></i>General exalt. infantil</span>` : ''}<span><i style="box-shadow:inset 0 0 0 2px var(--oro)"></i>Acto</span><span><i style="background:var(--ok);border-radius:50%"></i>Fuiste</span></div>
     ${detalle}`;
 
   // Navegación entre meses (solo por los meses que tienen citas)
