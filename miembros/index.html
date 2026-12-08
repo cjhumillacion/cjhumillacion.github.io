@@ -80,6 +80,7 @@
   .anillo .fondo{stroke:#efe9da}
   .anillo .valor{stroke:var(--oro);transition:stroke-dashoffset .8s ease}
   .anillo.completo .valor{stroke:var(--ok)}
+  .anillo.ex .valor,.anillo.ex.completo .valor{stroke:#8f6f12}
   .anillo .num{font:700 28px "Montserrat";fill:var(--tinta)}
   .anillo .de{font:600 12px "Montserrat";fill:var(--suave)}
   .anillo b{display:block;margin-top:6px;font-size:13px}
@@ -467,15 +468,15 @@ function pintar(){
   pintarInicio(); pintarCalendario(); pintarAvisos(); pintarToques(); pintarEstado();
 }
 
-function anillo(valor, minimo, titulo){
+function anillo(valor, minimo, titulo, pie){
   const r = 46, L = 2 * Math.PI * r, frac = Math.min(1, minimo ? valor / minimo : 0);
-  return `<div class="anillo ${valor >= minimo ? 'completo' : ''}">
+  return `<div class="anillo ${valor >= minimo ? 'completo' : ''} ${pie ? 'ex' : ''}">
     <svg viewBox="0 0 120 120"><circle class="fondo" cx="60" cy="60" r="${r}" fill="none" stroke-width="10"/>
       <circle class="valor" cx="60" cy="60" r="${r}" fill="none" stroke-width="10" stroke-linecap="round"
         stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - frac)}" transform="rotate(-90 60 60)"/>
       <text class="num" x="60" y="62" text-anchor="middle" dominant-baseline="middle">${valor}</text>
       <text class="de" x="60" y="86" text-anchor="middle">de ${minimo}</text></svg>
-    <b>${titulo}</b><span>${valor >= minimo ? 'Completado ✓' : `Faltan ${minimo - valor}`}</span></div>`;
+    <b>${titulo}</b><span>${pie || (valor >= minimo ? 'Completado ✓' : `Faltan ${minimo - valor}`)}</span></div>`;
 }
 
 // QR personal: el mismo que la tarjeta («CJH:» + ID), así la app de validar lo lee igual
@@ -524,7 +525,15 @@ function pintarInicio(){
   pintarQR();
   const a = datos.asistencias, mn = datos.minimos;
   const ord = a.filter(x => x.tipo === 'ordinario').length, gen = a.filter(x => x.tipo === 'general').length;
-  $('#anillos').innerHTML = anillo(ord, mn.ordinarios, 'Ordinarios') + anillo(gen, mn.generales, 'Generales');
+  // Exaltación: solo si está en ese grupo. Cuenta sobre los ensayos de exaltación ya hechos (no es mínimo)
+  const hoy0 = hoyISO(), m0 = datos.miembro;
+  const exalt = (tipo, titulo) => {
+    const fui = a.filter(x => x.tipo === tipo).length;
+    const hechos = datos.calendario.filter(c => claseTipo(c.tipo) === tipo && c.fecha <= hoy0).length;
+    return anillo(fui, Math.max(hechos, fui), titulo, 'Fuera del mínimo');
+  };
+  $('#anillos').innerHTML = anillo(ord, mn.ordinarios, 'Ordinarios') + anillo(gen, mn.generales, 'Generales')
+    + (m0.exAdultos ? exalt('exadultos', 'Exalt. adultos') : '') + (m0.exInfantil ? exalt('exinfantil', 'Exalt. infantil') : '');
   const fo = Math.max(0, mn.ordinarios - ord), fg = Math.max(0, mn.generales - gen);
   $('#veredicto').innerHTML = datos.miembro.baja
     ? `<div class="veredicto no">Figuras de baja en la Sección. Si es un error, habla con la Vocalía de Instrumentos.</div>`
