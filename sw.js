@@ -1,5 +1,5 @@
 // App de validar: abre aunque no haya cobertura. Las llamadas a Google van siempre por red.
-const CACHE = 'ensayos-v10';
+const CACHE = 'ensayos-v11';
 const ARCHIVOS = ['./', './index.html', './qr.html', './manifest.json', './logo.png', './logo-escudo.png',
   './icon-180.png', './icon-192.png', './icon-512.png', './vendor/qrcode.js'];
 // Al instalar se descargan sin pasar por la caché del navegador, para no guardar una copia vieja
