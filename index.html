@@ -10627,8 +10627,8 @@ function pintarListas(){
     .map(([k, v]) => ({id: k.slice(e.length + 1), ...v})).sort((a, b) => b.ts - a.ts);
   const setPres = new Set(pres.map(p => p.id));
   // En un ensayo de exaltación solo faltan los de ese grupo (marcados en la hoja Miembros)
-  const grupo = /exaltaci[oó]n adultos/i.test(e) ? 'exAdultos' : /exaltaci[oó]n infantil/i.test(e) ? 'exInfantil' : '';
-  const faltan = miembros.filter(m => !setPres.has(m.id) && (!grupo || m[grupo]));
+  const grupoEx = /exaltaci[oó]n adultos/i.test(e) ? 'exAdultos' : /exaltaci[oó]n infantil/i.test(e) ? 'exInfantil' : '';
+  const faltan = miembros.filter(m => !setPres.has(m.id) && (!grupoEx || m[grupoEx]));
   const coincide = m => !q || m.nombre.toLowerCase().includes(q) || m.id.includes(q) || (m.instrumento || '').toLowerCase().includes(q);
 
   $('#cPres').textContent = pres.length;
