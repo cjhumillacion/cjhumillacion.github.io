@@ -1,5 +1,5 @@
 // App de miembros: abre aunque no haya cobertura (los datos se guardan aparte en el móvil).
-const CACHE = 'miembros-v27';
+const CACHE = 'miembros-v28';
 const ARCHIVOS = ['./', './index.html', './manifest.json', './logo.png', './icon-180.png', './icon-192.png', './icon-512.png', '../vendor/qrcode.js'];
 // Al instalar se descargan de GitHub sin pasar por la caché del navegador (cache:'reload'),
 // para no guardar una copia vieja

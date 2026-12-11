@@ -542,7 +542,7 @@ function pintarInicio(){
                     : anillo(fui, Math.max(hechos, fui), titulo, 'Fuera del mínimo');
   };
   $('#anillos').innerHTML = anillo(ord, mn.ordinarios, 'Ordinarios') + anillo(gen, mn.generales, 'Generales')
-    + (m0.exAdultos ? exalt('exadultos', 'Exalt. adultos') : '') + (m0.exInfantil ? exalt('exinfantil', 'Exalt. infantil') : '');
+    + (m0.exAdultos ? exalt('exadultos', 'Exalt. adultos') : '');   // los peques no ven círculo: el control lo lleva el vocal
   const fo = Math.max(0, mn.ordinarios - ord), fg = Math.max(0, mn.generales - gen);
   $('#veredicto').innerHTML = datos.miembro.baja
     ? `<div class="veredicto no">Figuras de baja en la Sección. Si es un error, habla con la Vocalía de Instrumentos.</div>`
