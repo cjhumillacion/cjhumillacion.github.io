@@ -189,6 +189,12 @@
   .perfil .f{flex:1}
   .perfil.act b::after{content:" · actual";color:var(--oro-osc);font-weight:600;font-size:12px}
   .acciones{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .numCal{display:flex;gap:10px;margin:4px 0 12px}
+  .numCal div{flex:1;background:var(--negro);color:#fff;border-radius:12px;padding:10px 8px;text-align:center}
+  .numCal small{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--oro)}
+  .numCal b{font-size:17px;letter-spacing:.04em}
+  .cajaCal p{font-size:13.5px;color:var(--suave);line-height:1.45}
+  .cajaCal .boton{width:100%;margin-top:12px;text-decoration:none}
   .secundario{background:#f0ece2;color:var(--tinta);font-weight:600;border-radius:14px;padding:14px}
   .peligro{background:none;color:var(--falta);font-weight:600;font-size:14px;padding:6px}
 
@@ -308,6 +314,10 @@
       <div class="tarjeta" id="cajaProximo">
         <div class="tit">Próxima cita</div>
         <div id="proximo"></div>
+      </div>
+      <div class="tarjeta oculto" id="cajaCalendarios">
+        <div class="tit">Mis calendarios 2027</div>
+        <div id="misCalendarios"></div>
       </div>
       <div class="tarjeta">
         <div class="tit">Días que he ido</div>
@@ -472,7 +482,7 @@ function pintar(){
   $('#btnPerfil').textContent = m.nombre.split(' ')[0] + ' ▾';
   $('#saludo').textContent = 'Hola, ' + m.nombre.split(' ')[0];
   $('#subSaludo').textContent = (m.instrumento ? m.instrumento + ' · ' : '') + 'Semana Santa 2027';
-  pintarInicio(); pintarCalendario(); pintarAvisos(); pintarToques(); pintarEstado();
+  pintarInicio(); pintarCalendarios(); pintarCalendario(); pintarAvisos(); pintarToques(); pintarEstado();
 }
 
 function anillo(valor, minimo, titulo, pie){
@@ -526,6 +536,24 @@ function pintarToques(){
     v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.dataset.id}?autoplay=1&playsinline=1&rel=0"
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   });
+}
+
+// Tarjeta «Mis calendarios»: sus números de rifa y, cuando consta como pagado, el botón para descargar el PDF.
+// QUIÉN LA LLAMA: pintar(). Los datos vienen de Code.gs (datos.calendarios), que los lee de la hoja CJH 2027.
+function pintarCalendarios(){
+  const c = datos.calendarios;
+  $('#cajaCalendarios').classList.toggle('oculto', !c);
+  if (!c) return;
+  const pie = c.pagado && c.url
+    ? `<p>Ya puedes descargarlos y enviarlos por WhatsApp o correo a familiares y amigos (1 € cada uno).</p>
+       <a class="boton" href="${esc(c.url)}" target="_blank" rel="noopener">⬇ Descargar mis calendarios</a>`
+    : c.pagado
+      ? `<p>Pagados ✓. ${c.papel ? 'Los recibirás impresos en el ensayo.' : 'En breve podrás descargarlos aquí.'}</p>`
+      : `<p>Podrás descargarlos aquí cuando pagues los ${c.cantidad} € en el ensayo.</p>`;
+  $('#misCalendarios').innerHTML = `<div class="cajaCal">
+    <p>Tienes <b>${c.cantidad} calendarios</b> con estos números para la rifa de la ONCE del 21 de marzo:</p>
+    <div class="numCal"><div><small>1er número</small><b>${esc(c.n1)}</b></div><div><small>2º número</small><b>${esc(c.n2)}</b></div></div>
+    ${pie}</div>`;
 }
 
 function pintarInicio(){
