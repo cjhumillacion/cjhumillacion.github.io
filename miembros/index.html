@@ -194,7 +194,7 @@
   .numCal small{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--oro)}
   .numCal b{font-size:17px;letter-spacing:.04em}
   .cajaCal p{font-size:13.5px;color:var(--suave);line-height:1.45}
-  .cajaCal .boton{width:100%;margin-top:12px;text-decoration:none}
+  .cajaCal .boton{width:100%;text-decoration:none}
   .secundario{background:#f0ece2;color:var(--tinta);font-weight:600;border-radius:14px;padding:14px}
   .peligro{background:none;color:var(--falta);font-weight:600;font-size:14px;padding:6px}
 
@@ -538,22 +538,16 @@ function pintarToques(){
   });
 }
 
-// Tarjeta «Mis calendarios»: sus números de rifa y, cuando consta como pagado, el botón para descargar el PDF.
+// Tarjeta «Mis calendarios»: el aviso y, cuando consta como pagado, el botón para descargar el PDF.
 // QUIÉN LA LLAMA: pintar(). Los datos vienen de Code.gs (datos.calendarios), que los lee de la hoja CJH 2027.
 function pintarCalendarios(){
   const c = datos.calendarios;
   $('#cajaCalendarios').classList.toggle('oculto', !c);
   if (!c) return;
-  const pie = c.pagado && c.url
-    ? `<p>Ya puedes descargarlos y enviarlos por WhatsApp o correo a familiares y amigos (1 € cada uno).</p>
-       <a class="boton" href="${esc(c.url)}" target="_blank" rel="noopener">⬇ Descargar mis calendarios</a>`
-    : c.pagado
-      ? `<p>Pagados ✓. ${c.papel ? 'Los recibirás impresos en el ensayo.' : 'En breve podrás descargarlos aquí.'}</p>`
-      : `<p>Podrás descargarlos aquí cuando pagues los ${c.cantidad} € en el ensayo.</p>`;
-  $('#misCalendarios').innerHTML = `<div class="cajaCal">
-    <p>Tienes <b>${c.cantidad} calendarios</b> con estos números para la rifa de la ONCE del 21 de marzo:</p>
-    <div class="numCal"><div><small>1er número</small><b>${esc(c.n1)}</b></div><div><small>2º número</small><b>${esc(c.n2)}</b></div></div>
-    ${pie}</div>`;
+  // Sin números: solo el aviso y, cuando ha pagado, el botón de descarga
+  $('#misCalendarios').innerHTML = `<div class="cajaCal">` + (c.pagado && c.url
+    ? `<a class="boton" href="${esc(c.url)}" target="_blank" rel="noopener">⬇ Descargar mis calendarios</a>`
+    : `<p>Podrás descargarlos aquí cuando los pagues en el ensayo.</p>`) + `</div>`;
 }
 
 function pintarInicio(){
